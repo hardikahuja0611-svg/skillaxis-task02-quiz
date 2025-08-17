@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz App</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>body{background:#0b1222;color:#e5e7eb}.card{background:#111827;border:1px solid #1f2937}.btn-primary{background:#3b82f6;border-color:#3b82f6}</style>
+</head>
+<body class="py-4">
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 m-0">Web Dev Quiz</h1>
+    <div>Time: <span id="timer" class="fw-bold">60</span>s | Score: <span id="score" class="fw-bold">0</span></div>
+  </div>
+  <div class="card p-4">
+    <div id="question" class="h5 mb-3"></div>
+    <div id="options" class="list-group mb-3"></div>
+    <div class="d-flex gap-2">
+      <button id="next" class="btn btn-primary">Next</button>
+      <button id="restart" class="btn btn-outline-light">Restart</button>
+    </div>
+  </div>
+  <div id="summary" class="mt-3"></div>
+</div>
+<script>
+const questions=[
+ {q:'Which tag creates a hyperlink?',options:['<a>','<link>','<button>','<nav>'],answer:0},
+ {q:'Which CSS property controls text size?',options:['font-weight','font-size','text-style','size'],answer:1},
+ {q:'Which keyword declares a block-scoped variable in JS?',options:['var','let','set','const'],answer:1},
+ {q:'Which HTTP status means Not Found?',options:['200','301','404','500'],answer:2},
+ {q:'Which array method adds to the end?',options:['shift','unshift','push','pop'],answer:2},
+];
+let i=0,score=0,time=60,interval=null,chosen=null,finished=false;
+const questionEl=document.getElementById('question');
+const optionsEl=document.getElementById('options');
+const timerEl=document.getElementById('timer');
+const scoreEl=document.getElementById('score');
+const nextBtn=document.getElementById('next');
+const restartBtn=document.getElementById('restart');
+const summaryEl=document.getElementById('summary');
+function start(){i=0;score=0;time=60;finished=false;timerEl.textContent=time;scoreEl.textContent=score;summaryEl.innerHTML='';load();clearInterval(interval);interval=setInterval(()=>{time--;timerEl.textContent=time;if(time<=0){end();}},1000);}
+function load(){const item=questions[i];questionEl.textContent='Q'+(i+1)+'. '+item.q;optionsEl.innerHTML='';item.options.forEach((opt,idx)=>{const a=document.createElement('button');a.className='list-group-item list-group-item-action';a.textContent=opt;a.onclick=()=>select(idx);optionsEl.appendChild(a);});chosen=null;}
+function select(idx){if(finished)return;chosen=idx;[...optionsEl.children].forEach((b,bi)=>{b.classList.remove('active');if(bi===idx)b.classList.add('active');});}
+function next(){if(finished)return;if(chosen===null)return alert('Please choose an option');if(chosen===questions[i].answer){score+=10;scoreEl.textContent=score;}i++;if(i>=questions.length){end();}else{load();}}
+function end(){finished=true;clearInterval(interval);questionEl.textContent='Quiz Finished!';optionsEl.innerHTML='';summaryEl.innerHTML=`<div class="alert alert-info">Your score is <strong>${score}</strong> / ${questions.length*10}</div>`;}
+nextBtn.onclick=next;restartBtn.onclick=start;start();
+</script>
+</body></html>
